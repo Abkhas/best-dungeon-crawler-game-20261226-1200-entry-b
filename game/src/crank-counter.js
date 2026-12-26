@@ -30,7 +30,7 @@ export function drawToothPip(ctx, cx, cy, r, lit, hollowLabel) {
   ctx.restore();
   if (hollowLabel) {
     ctx.fillStyle = '#ffb340'; ctx.font = 'bold 15px system-ui,sans-serif';
-    ctx.textAlign = 'center'; ctx.fillText('FLIP', cx, cy + r + 16);
+    ctx.textAlign = 'center'; ctx.fillText('FLIP', cx, cy - r - 5);
   }
 }
 
@@ -56,5 +56,5 @@ export function drawCrankCounter(ctx, state) {
       i === 3 && state.crank < 4);
   ctx.font = 'bold 17px system-ui,sans-serif'; ctx.textAlign='center';
   ctx.fillStyle = state.crank >= 4 ? '#b8f1e8' : '#ffd98a';
-  ctx.fillText(state.crank >= 4 ? 'FLIP! STAIR MOVED' : 'STAIR MOVES AT 4/4', x + 286, y + 82);
+  ctx.fillText(state.crank >= 4 ? 'FLIP! STAIR MOVED' : 'STAIR MOVES AT 4/4', x + 298, y + 82);
 }

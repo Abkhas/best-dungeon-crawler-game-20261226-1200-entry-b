@@ -48,8 +48,8 @@ function pose(name) {
     state.explored = [0, 1, 4]; state.room = 1; state.stairRoom = 11;
     state.inventory = [{ icon: 'hook' }, { icon: 'oil' }, { icon: 'scrap', count: 9 }];
     state.arrowAngle = -0.5;
-    placeMonsters([['mite', 330, 300], ['hound', 590, 470, 0.7], ['mite', 250, 460]]);
-    state.loot = [dropLoot('scrap', 520, 300), dropLoot('heart', 390, 480), dropLoot('gear', 640, 380)];
+    placeMonsters([['mite', 330, 300], ['hound', 590, 470, 0.7], ['mite', 430, 500]]);
+    state.loot = [dropLoot('scrap', 566, 266), dropLoot('heart', 390, 480), dropLoot('gear', 640, 380)];
     state.showDoors = true;
   } else if (name === 'combo') { // FLOOR 2/3 CRANK 2/4 gear combo
     state.floor = 2; state.crank = 2; state.hero.hp = 62; state.rotation = 1;
@@ -66,7 +66,7 @@ function pose(name) {
     state.ghosts = [{ x: 350, y: 420, t: 0.8 }, { x: 385, y: 398, t: 0.8 }];
     state.loot = [dropLoot('gear', 560, 430), dropLoot('scrap', 500, 280), dropLoot('gem', 330, 480)];
     state.numbers = [{ x: 640, y: 250, dmg: 21, crit: true }, { x: 700, y: 400, dmg: 14 }];
-    state.stair = { x: 196, y: 220 }; state.showStair = true;
+    state.stair = { x: 214, y: 256 }; state.showStair = true;
   } else if (name === 'preflip' || name === 'flip') {
     // matched pair: SAME room/camera/hero anchor; small3 = BEFORE (3/4,
     // stair south-west), cover = AFTER (4/4 FLIP, stair north-east)
@@ -83,7 +83,11 @@ function pose(name) {
     state.stair = flip ? { x: 716, y: 246 } : { x: 210, y: 452 };
     state.flipped = flip; state.flipT = flip ? 0.8 : 0;
     state.showStair = true; state.showDoors = 'crank';
-    placeMonsters([
+    // flip rotates a fresh pack in: same room/hero, monsters swung
+    placeMonsters(flip ? [
+      ['lancer', 300, 210, 0.75], ['brute', 624, 330, 0.4],
+      ['mite', 560, 250], ['hound', 340, 500, 0.65], ['stalker', 700, 470, 0.85],
+    ] : [
       ['lancer', 252, 296, 0.75], ['brute', 624, 330, 0.4],
       ['mite', 540, 452], ['hound', 300, 486, 0.65], ['stalker', 668, 452, 0.85],
     ], MONSTER_HP_SCALE[2]);
@@ -91,7 +95,8 @@ function pose(name) {
     state.loot = [dropLoot('gear', 462, 496), dropLoot('scrap', 356, 452),
       dropLoot('gem', 596, 486), dropLoot('heart', 330, 392)];
     state.numbers = [{ x: 624, y: 252, dmg: 23, crit: true }, { x: 566, y: 414, dmg: 15 }];
-    state.slicks = [{ x: 640, y: 500, r: 70, t: 6 }];
+    state.slicks = [{ x: flip ? 240 : 640, y: 500, r: 70, t: 6 }];
+    if (flip) state.shockwave = true;
   }
 }
 
@@ -165,6 +170,10 @@ function draw() {
   for (const m of state.monsters) if (m.hp > 0)
     drawIntentIcon(ctx, m.x, m.y - m.r - 62, m.intent, t + m.phase);
   for (const n of state.numbers) damageNumber(ctx, n.x, n.y, n.dmg, n.crit);
+  if (state.shockwave) { // flip dust shockwave ring
+    ctx.strokeStyle = 'rgba(255,217,138,0.4)'; ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.ellipse(512, 360, 330, 180, 0, 0, 7); ctx.stroke();
+  }
   lanternPool(ctx, state.hero.x, state.hero.y, FLOOR_DARKNESS[state.floor - 1]);
   drawGearRing(ctx, state.rotation, state.flipT);
   drawMinimap(ctx, state, t);
